@@ -62,7 +62,9 @@ class TinyGPT(nn.Module):
         super().__init__()
         self.block_size = block_size
         self.embed = Embeddings(vocab_size, n_embd, block_size)
-        self.blocks = nn.Sequential(*[Block(n_embd, n_head, block_size) for _ in range(n_layer)])
+        self.blocks = nn.Sequential(
+            *[Block(n_embd, n_head, block_size) for _ in range(n_layer)]
+        )
         self.ln_f = nn.LayerNorm(n_embd)
         self.head = nn.Linear(n_embd, vocab_size)
 

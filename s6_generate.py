@@ -26,7 +26,9 @@ from s2_tokenizer import CharTokenizer
 
 
 @torch.no_grad()
-def top_next_tokens(model: TinyGPT, tok: CharTokenizer, prompt: str, k: int = 10) -> list[tuple[str, float]]:
+def top_next_tokens(
+    model: TinyGPT, tok: CharTokenizer, prompt: str, k: int = 10
+) -> list[tuple[str, float]]:
     # TODO: encode, run the model, softmax the last position, return the top k
     # as (character, probability).
     raise NotImplementedError
@@ -42,7 +44,7 @@ def generate(
 ) -> torch.Tensor:
     """ids: (1, T). Returns (1, T + max_new_tokens)."""
     for _ in range(max_new_tokens):
-        context = ids[:, -model.block_size:]  # the model can't see further back
+        context = ids[:, -model.block_size :]  # the model can't see further back
         # TODO: the loop body from the docstring.
         # torch.topk, torch.softmax and torch.multinomial do the hard parts.
         raise NotImplementedError

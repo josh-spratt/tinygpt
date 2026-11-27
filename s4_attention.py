@@ -38,7 +38,9 @@ def attention_numpy(x: np.ndarray, Wq: np.ndarray, Wk: np.ndarray, Wv: np.ndarra
     raise NotImplementedError
 
 
-def plot_weights(weights: np.ndarray, labels: list[str], path: str = "out/attention.png") -> None:
+def plot_weights(
+    weights: np.ndarray, labels: list[str], path: str = "out/attention.png"
+) -> None:
     # TODO: matplotlib imshow of `weights`, tokens on both axes, save to `path`.
     raise NotImplementedError
 

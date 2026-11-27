@@ -64,7 +64,9 @@ if __name__ == "__main__":
 
     model = TinyGPT(tok.vocab_size).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=LEARNING_RATE)
-    print(f"Training on {device}, {sum(p.numel() for p in model.parameters()):,} parameters")
+    print(
+        f"Training on {device}, {sum(p.numel() for p in model.parameters()):,} parameters"
+    )
 
     # TODO: the training loop:
     #   for step in range(STEPS):
