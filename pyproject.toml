@@ -1,0 +1,11 @@
+[project]
+name = "tinygpt"
+version = "0.1.0"
+description = "A tiny GPT built one step at a time, to learn how an LLM works."
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=2.0",
+    "torch>=2.9",
+    "matplotlib>=3.9",
+    "tiktoken>=0.8",
+]
