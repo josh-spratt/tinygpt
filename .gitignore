@@ -3,5 +3,6 @@ __pycache__/
 *.pyc
 data/*.txt
 data/*.pt
+data/tokenizer.json
 out/
 .DS_Store

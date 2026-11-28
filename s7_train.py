@@ -9,8 +9,8 @@ Training is the loop from the article:
 Inference is stage 6: no loss and no updates, just the forward pass in a loop.
 
 What to look for:
-    - The starting loss is about ln(vocab_size), about 4.17 for 65
-      characters. That's what random guessing scores.
+    - The starting loss is about ln(vocab_size), about 6.34 for our 565
+      BPE tokens. That's what random guessing scores.
     - Train and val loss falling together. If val stops falling while train
       keeps going, the model is memorising.
     - Samples every few hundred steps, going from noise to words to something
@@ -23,7 +23,7 @@ import torch
 import torch.nn.functional as F
 
 from s1_data import load_text, train_val_split
-from s2_tokenizer import CharTokenizer
+from s2_tokenizer import load_tokenizer
 from s5_block import TinyGPT
 from s6_generate import generate
 
@@ -57,8 +57,9 @@ def estimate_loss(model: TinyGPT, data: torch.Tensor, iters: int = 50) -> float:
 
 if __name__ == "__main__":
     text = load_text()
-    tok = CharTokenizer(text)
+    tok = load_tokenizer()
     train_text, val_text = train_val_split(text)
+    # Encoding the whole corpus with our pure-Python BPE takes about 25 seconds.
     train_data = torch.tensor(tok.encode(train_text), dtype=torch.long)
     val_data = torch.tensor(tok.encode(val_text), dtype=torch.long)
 

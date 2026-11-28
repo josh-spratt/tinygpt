@@ -27,7 +27,7 @@ uv sync
 | Stage | File | Step | What you'll see |
 | --- | --- | --- | --- |
 | 1 | `s1_data.py` | Training data | The text is the model's entire world: its size, characters, and most common words |
-| 2 | `s2_tokenizer.py` | Tokenization → token IDs | A character tokenizer, then a tiny BPE, then a comparison with `tiktoken` on `"unbelievable"` |
+| 2 | `s2_tokenizer.py` | Tokenization → token IDs | A character tokenizer, then a tiny BPE, then a comparison with `tiktoken` on `"unbelievable"`. Stages 3–7 use the BPE tokenizer |
 | 3 | `s3_embeddings.py` | Embeddings | Each token ID becomes a vector; nearest neighbours are random before training |
 | 4 | `s4_attention.py` | Self-attention | Q·Kᵀ, the causal mask and softmax, by hand in NumPy, plotted as a heatmap |
 | 5 | `s5_block.py` | Transformer block | Attention + feed-forward + residuals + layer norm, stacked; the parameter count |
@@ -45,8 +45,13 @@ The first run of stage 1 downloads
 (about 1.1 MB) into `data/corpus.txt`. To use your own text, pass a path:
 `uv run s1_data.py path/to/text.txt`, or save it as `data/corpus.txt`.
 
-Stage 1 is done. Stages 2–7 are stubs: each one has a docstring that says
-what to build and what to look for, and `TODO`s where the code goes.
+Stages 1 and 2 are done. Stages 3–7 are stubs: each one has a docstring that
+says what to build and what to look for, and `TODO`s where the code goes.
+
+Like real LLMs, the model uses a BPE tokenizer (565 tokens: 65 characters plus
+500 merges). The first stage that needs it trains it on the whole corpus,
+which takes under a minute, and saves it to `data/tokenizer.json`. After that
+it just loads. Delete that file if you change the corpus.
 
 ## Notes
 

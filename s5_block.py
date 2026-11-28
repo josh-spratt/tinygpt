@@ -75,10 +75,9 @@ class TinyGPT(nn.Module):
 
 
 if __name__ == "__main__":
-    from s1_data import load_text
-    from s2_tokenizer import CharTokenizer
+    from s2_tokenizer import load_tokenizer
 
-    tok = CharTokenizer(load_text())
+    tok = load_tokenizer()
     model = TinyGPT(tok.vocab_size)
     n_params = sum(p.numel() for p in model.parameters())
     print(f"Parameters: {n_params:,}")

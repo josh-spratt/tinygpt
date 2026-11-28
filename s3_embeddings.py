@@ -13,15 +13,15 @@ one vector per position.
 What to look for:
     - One token's vector: just numbers, like [0.21, -0.73, ...].
     - nearest(): before training the neighbours are random. Rerun it after
-      stage 7 and see whether similar characters (vowels, digits, upper and
-      lower case of a letter) end up close together.
+      stage 7 and see whether tokens used in similar ways end up close
+      together: vowels near vowels, " the" near " a", word endings near other
+      word endings.
 """
 
 import torch
 import torch.nn as nn
 
-from s1_data import load_text
-from s2_tokenizer import CharTokenizer
+from s2_tokenizer import BPETokenizer, load_tokenizer
 
 N_EMBD = 64  # size of each vector
 BLOCK_SIZE = 128  # the longest context the model sees
@@ -42,25 +42,32 @@ class Embeddings(nn.Module):
 
 
 def nearest(
-    table: nn.Embedding, tok: CharTokenizer, ch: str, k: int = 5
+    table: nn.Embedding, tok: BPETokenizer, token: str, k: int = 5
 ) -> list[tuple[str, float]]:
-    """The k characters whose vectors are most similar to ch's."""
-    # TODO: cosine similarity between ch's vector and every other vector
-    # (torch.nn.functional.cosine_similarity), then the top k, excluding ch.
+    """The k tokens whose vectors are most similar to `token`'s.
+
+    `token` is one token's text, like "e" or " the". tok.encode(token)[0] is
+    its ID, and tok.decode([i]) turns an ID back into text.
+    """
+    # TODO: cosine similarity between token's vector and every other vector
+    # (torch.nn.functional.cosine_similarity), then the top k, excluding token.
     raise NotImplementedError
 
 
 if __name__ == "__main__":
-    tok = CharTokenizer(load_text())
+    tok = load_tokenizer()
     emb = Embeddings(tok.vocab_size)
 
-    ids = torch.tensor([tok.encode("Hello")])
+    ids = torch.tensor([tok.encode("Hello there")])
     x = emb(ids)
+    print(f"Tokens {[tok.decode([i]) for i in ids[0].tolist()]}")
     print(f"IDs {ids.tolist()} -> shape {tuple(x.shape)}")
+    first = ids[0, 0].item()
     print(
-        f"Vector for 'H' (first 8 of {N_EMBD}): {emb.token.weight[tok.stoi['H']][:8].tolist()}"
+        f"Vector for {tok.decode([first])!r} (first 8 of {N_EMBD}): "
+        f"{emb.token.weight[first][:8].tolist()}"
     )
 
-    for ch in ["a", "e", "A", "1", "."]:
-        if ch in tok.stoi:
-            print(f"nearest({ch!r}) = {nearest(emb.token, tok, ch)}")
+    for token in ["a", "e", "A", ".", " the", " and"]:
+        if len(tok.encode(token)) == 1:  # only strings that are a single token
+            print(f"nearest({token!r}) = {nearest(emb.token, tok, token)}")

@@ -13,7 +13,7 @@ end, and run the model again. That loop is all generation is.
 
 What to look for:
     - top_next_tokens("The cat is"): the article's "sleeping 35%" table, for
-      your own model. Untrained, it's nearly flat (about 1/65 each).
+      your own model. Untrained, it's nearly flat (about 1/565 each).
     - Temperature 0.2 is repetitive and safe; 1.5 is wild. Top-k cuts off
       the long tail of unlikely tokens.
     - Run this again after stage 7 loads trained weights.
@@ -22,15 +22,15 @@ What to look for:
 import torch
 
 from s5_block import TinyGPT
-from s2_tokenizer import CharTokenizer
+from s2_tokenizer import BPETokenizer, load_tokenizer
 
 
 @torch.no_grad()
 def top_next_tokens(
-    model: TinyGPT, tok: CharTokenizer, prompt: str, k: int = 10
+    model: TinyGPT, tok: BPETokenizer, prompt: str, k: int = 10
 ) -> list[tuple[str, float]]:
     # TODO: encode, run the model, softmax the last position, return the top k
-    # as (character, probability).
+    # as (token text, probability). tok.decode([i]) gives a token's text.
     raise NotImplementedError
 
 
@@ -52,14 +52,12 @@ def generate(
 
 
 if __name__ == "__main__":
-    from s1_data import load_text
-
-    tok = CharTokenizer(load_text())
+    tok = load_tokenizer()
     model = TinyGPT(tok.vocab_size)
     model.eval()
 
-    for ch, p in top_next_tokens(model, tok, "The cat is"):
-        print(f"  {ch!r:6} {p:6.2%}")
+    for token, p in top_next_tokens(model, tok, "The cat is"):
+        print(f"  {token!r:10} {p:6.2%}")
 
     start = torch.tensor([tok.encode("The cat is")])
     for temperature in (0.2, 1.0, 1.5):

@@ -17,11 +17,19 @@ What to look for:
     - Which merges BPE learns first (probably "e " or "th").
     - How "unbelievable" splits into sub-word pieces. This is why the
       article says "next token", not "next word".
+
+Stages 3-7 use the BPE tokenizer, like real LLMs do. load_tokenizer() trains
+it once on the whole corpus and saves it to data/tokenizer.json.
 """
 
+import json
 from collections import Counter
+from pathlib import Path
 
-from s1_data import load_text
+from s1_data import DATA_DIR, load_text
+
+NUM_MERGES = 500
+TOKENIZER_PATH = DATA_DIR / "tokenizer.json"
 
 
 class CharTokenizer:
@@ -119,6 +127,31 @@ class BPETokenizer:
         self.base = CharTokenizer(text)
         self.merges: dict[tuple[int, int], int] = {}  # (a, b) -> new token ID
         self.train(self.base.encode(text), num_merges)
+
+    @property
+    def vocab_size(self) -> int:
+        """Characters plus learned merges: 65 + 500 = 565 for Tiny Shakespeare."""
+        return self.base.vocab_size + len(self.merges)
+
+    def save(self, path: Path | str) -> None:
+        """Write the vocabulary to a JSON file, so it never has to be retrained.
+
+        Two things fully define a trained BPE tokenizer: the base characters
+        and the ordered list of merges. Real tokenizers ship the same way, as a
+        file next to the model's weights.
+        """
+        chars = "".join(self.base.itos[i] for i in range(self.base.vocab_size))
+        merges = [[a, b, new] for (a, b), new in self.merges.items()]
+        Path(path).write_text(json.dumps({"chars": chars, "merges": merges}))
+
+    @classmethod
+    def load(cls, path: Path | str) -> "BPETokenizer":
+        """Rebuild a tokenizer from a file written by save(), without training."""
+        data = json.loads(Path(path).read_text())
+        tok = cls.__new__(cls)  # skip __init__, so no training happens
+        tok.base = CharTokenizer(data["chars"])
+        tok.merges = {(a, b): new for a, b, new in data["merges"]}
+        return tok
 
     def train(self, ids: list[int], num_merges: int) -> None:
         """Learn merge rules from a list of character IDs.
@@ -236,6 +269,26 @@ def merge(ids: list[int], pair: tuple[int, int], new_id: int) -> list[int]:
             out.append(ids[i])
             i += 1
     return out
+
+
+def load_tokenizer(path: Path = TOKENIZER_PATH) -> BPETokenizer:
+    """The tokenizer stages 3-7 use: BPE, trained once on the whole corpus.
+
+    The first call trains on data/corpus.txt with NUM_MERGES merges (under a
+    minute in pure Python) and saves the result to `path`. Every later call
+    just loads that file. That's how real LLMs work too: the tokenizer is
+    trained once, before the model, and then never changes.
+
+    If you switch to a different corpus, delete data/tokenizer.json so it
+    gets retrained on the new text.
+    """
+    if path.exists():
+        return BPETokenizer.load(path)
+    print(f"Training a {NUM_MERGES}-merge BPE tokenizer on the full corpus (one time only)...")
+    tok = BPETokenizer(load_text(), NUM_MERGES)
+    tok.save(path)
+    print(f"Saved to {path}")
+    return tok
 
 
 if __name__ == "__main__":
